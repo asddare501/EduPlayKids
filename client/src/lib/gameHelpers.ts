@@ -22,8 +22,8 @@ export function generateShapes(): Shape[] {
     id: `shape-${config.type}-${index}`,
     type: config.type,
     position: [
-      -4 + index * 2.5, // Spread shapes horizontally on the left
-      2 + (index % 2) * -1, // Alternate heights slightly
+      -3 + (index % 2) * 1.8, // Place in 2x2 grid on the left
+      1.5 - Math.floor(index / 2) * 2.5, // Two rows
       0
     ] as [number, number, number],
     color: config.color,
@@ -37,8 +37,8 @@ export function generateDropZones(): DropZone[] {
     id: `zone-${config.type}-${index}`,
     shapeType: config.type,
     position: [
-      2 + (index % 2) * 2, // Place zones on the right in a 2x2 grid
-      1 - Math.floor(index / 2) * 2,
+      1.5 + (index % 2) * 1.8, // Place zones on the right in a 2x2 grid
+      1.5 - Math.floor(index / 2) * 2.5, // Match the shape rows
       0
     ] as [number, number, number],
     color: config.color,
