@@ -5,6 +5,7 @@ interface AudioState {
   hitSound: HTMLAudioElement | null;
   successSound: HTMLAudioElement | null;
   isMuted: boolean;
+  speechSynth: SpeechSynthesis | null;
   
   // Setter functions
   setBackgroundMusic: (music: HTMLAudioElement) => void;
@@ -15,6 +16,7 @@ interface AudioState {
   toggleMute: () => void;
   playHit: () => void;
   playSuccess: () => void;
+  speakGerman: (text: string) => void;
 }
 
 export const useAudio = create<AudioState>((set, get) => ({
@@ -22,6 +24,7 @@ export const useAudio = create<AudioState>((set, get) => ({
   hitSound: null,
   successSound: null,
   isMuted: true, // Start muted by default
+  speechSynth: typeof window !== 'undefined' ? window.speechSynthesis : null,
   
   setBackgroundMusic: (music) => set({ backgroundMusic: music }),
   setHitSound: (sound) => set({ hitSound: sound }),
@@ -70,5 +73,33 @@ export const useAudio = create<AudioState>((set, get) => ({
         console.log("Success sound play prevented:", error);
       });
     }
+  },
+  
+  speakGerman: (text: string) => {
+    const { speechSynth, isMuted } = get();
+    
+    if (!speechSynth || isMuted) {
+      console.log("German speech skipped (muted or not available)");
+      return;
+    }
+    
+    // Cancel any ongoing speech
+    speechSynth.cancel();
+    
+    // Create utterance
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'de-DE';
+    utterance.rate = 0.85; // Slower for children
+    utterance.pitch = 1.2; // Higher pitch for children
+    utterance.volume = 1.0;
+    
+    // Try to find a German voice
+    const voices = speechSynth.getVoices();
+    const germanVoice = voices.find(voice => voice.lang.startsWith('de'));
+    if (germanVoice) {
+      utterance.voice = germanVoice;
+    }
+    
+    speechSynth.speak(utterance);
   }
 }));

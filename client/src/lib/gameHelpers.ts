@@ -17,13 +17,26 @@ const SHAPE_CONFIGS = [
   { type: 'star' as const, color: COLORS.fun },
 ];
 
-export function generateShapes(): Shape[] {
-  return SHAPE_CONFIGS.map((config, index) => ({
-    id: `shape-${config.type}-${index}`,
+// Get shapes for each level
+function getShapesForLevel(level: number) {
+  if (level <= 2) {
+    return SHAPE_CONFIGS.slice(0, 2); // Levels 1-2: circle, square
+  } else if (level <= 4) {
+    return SHAPE_CONFIGS.slice(0, 3); // Levels 3-4: circle, square, triangle
+  } else {
+    return SHAPE_CONFIGS; // Levels 5+: all shapes
+  }
+}
+
+export function generateShapes(level: number = 1): Shape[] {
+  const shapesForLevel = getShapesForLevel(level);
+  
+  return shapesForLevel.map((config, index) => ({
+    id: `shape-${config.type}-${index}-${level}`,
     type: config.type,
     position: [
-      -3 + (index % 2) * 1.8, // Place in 2x2 grid on the left
-      1.5 - Math.floor(index / 2) * 2.5, // Two rows
+      -2.2 + (index % 2) * 1.3, // Place in 2x2 grid on the left
+      0.6 - Math.floor(index / 2) * 1.5, // Two rows
       0
     ] as [number, number, number],
     color: config.color,
@@ -32,13 +45,15 @@ export function generateShapes(): Shape[] {
   }));
 }
 
-export function generateDropZones(): DropZone[] {
-  return SHAPE_CONFIGS.map((config, index) => ({
-    id: `zone-${config.type}-${index}`,
+export function generateDropZones(level: number = 1): DropZone[] {
+  const shapesForLevel = getShapesForLevel(level);
+  
+  return shapesForLevel.map((config, index) => ({
+    id: `zone-${config.type}-${index}-${level}`,
     shapeType: config.type,
     position: [
-      1.5 + (index % 2) * 1.8, // Place zones on the right in a 2x2 grid
-      1.5 - Math.floor(index / 2) * 2.5, // Match the shape rows
+      1.0 + (index % 2) * 1.3, // Place zones on the right in a 2x2 grid
+      0.6 - Math.floor(index / 2) * 1.5, // Match the shape rows
       0
     ] as [number, number, number],
     color: config.color,

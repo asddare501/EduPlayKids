@@ -6,6 +6,7 @@ import GameCanvas from "./components/game/GameCanvas";
 import GameUI from "./components/game/GameUI";
 import StartScreen from "./components/game/StartScreen";
 import SuccessScreen from "./components/game/SuccessScreen";
+import LevelCompleteScreen from "./components/game/LevelCompleteScreen";
 import "@fontsource/inter";
 
 function App() {
@@ -72,6 +73,8 @@ function App() {
       {gamePhase === 'start' && <StartScreen />}
       
       {gamePhase === 'success' && <SuccessScreen />}
+      
+      {gamePhase === 'levelComplete' && <LevelCompleteScreen />}
 
       {gamePhase === 'playing' && (
         <>

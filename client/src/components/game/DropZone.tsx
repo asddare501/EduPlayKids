@@ -34,15 +34,15 @@ const DropZone: React.FC<DropZoneProps> = ({ zone }) => {
   const renderGeometry = () => {
     switch (zone.shapeType) {
       case 'circle':
-        return <circleGeometry args={[0.9, 32]} />;
+        return <circleGeometry args={[0.6, 32]} />;
       case 'square':
-        return <planeGeometry args={[1.6, 1.6]} />;
+        return <planeGeometry args={[1.1, 1.1]} />;
       case 'triangle':
-        return <coneGeometry args={[0.9, 1.6, 3]} />;
+        return <coneGeometry args={[0.6, 1.1, 3]} />;
       case 'star':
-        return <cylinderGeometry args={[0.4, 0.9, 0.2, 5]} />;
+        return <cylinderGeometry args={[0.25, 0.6, 0.2, 5]} />;
       default:
-        return <boxGeometry args={[1.2, 1.2, 0.1]} />;
+        return <boxGeometry args={[1.0, 1.0, 0.1]} />;
     }
   };
 

@@ -4,6 +4,14 @@ import * as THREE from 'three';
 import { useShapeGame } from '../../lib/stores/useShapeGame';
 import { useAudio } from '../../lib/stores/useAudio';
 
+// German shape names for educational purposes
+const GERMAN_SHAPES: Record<string, string> = {
+  circle: 'Kreis',
+  square: 'Quadrat',
+  triangle: 'Dreieck',
+  star: 'Stern'
+};
+
 interface ShapeProps {
   shape: {
     id: string;
@@ -20,7 +28,7 @@ const Shape: React.FC<ShapeProps> = ({ shape }) => {
   const [hovered, setHovered] = useState(false);
   const { camera, raycaster, gl } = useThree();
   const { dragShape, dropShape, checkMatch } = useShapeGame();
-  const { playHit } = useAudio();
+  const { playHit, speakGerman } = useAudio();
 
   // Animate the shape
   useFrame((state) => {
@@ -70,6 +78,12 @@ const Shape: React.FC<ShapeProps> = ({ shape }) => {
       if (finalPosition) {
         const matched = checkMatch(shape.id, [finalPosition.x, finalPosition.y, finalPosition.z]);
         dropShape(shape.id, [finalPosition.x, finalPosition.y, finalPosition.z], matched);
+        
+        // Speak German shape name when matched
+        if (matched) {
+          const germanName = GERMAN_SHAPES[shape.type];
+          speakGerman(`Super! ${germanName}!`);
+        }
       }
       gl.domElement.style.cursor = 'auto';
     }
@@ -79,16 +93,15 @@ const Shape: React.FC<ShapeProps> = ({ shape }) => {
   const renderGeometry = () => {
     switch (shape.type) {
       case 'circle':
-        return <circleGeometry args={[0.8, 32]} />;
+        return <circleGeometry args={[0.5, 32]} />;
       case 'square':
-        return <planeGeometry args={[1.5, 1.5]} />;
+        return <planeGeometry args={[1.0, 1.0]} />;
       case 'triangle':
-        return <coneGeometry args={[0.8, 1.5, 3]} />;
+        return <coneGeometry args={[0.5, 1.0, 3]} />;
       case 'star':
-        // Create star shape using ExtrudeGeometry
-        return <cylinderGeometry args={[0.3, 0.8, 0.2, 5]} />;
+        return <cylinderGeometry args={[0.2, 0.5, 0.2, 5]} />;
       default:
-        return <boxGeometry args={[1, 1, 1]} />;
+        return <boxGeometry args={[0.8, 0.8, 0.2]} />;
     }
   };
 

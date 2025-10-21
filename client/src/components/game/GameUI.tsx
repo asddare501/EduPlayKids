@@ -3,7 +3,7 @@ import { useShapeGame } from '../../lib/stores/useShapeGame';
 import { useAudio } from '../../lib/stores/useAudio';
 
 const GameUI: React.FC = () => {
-  const { score, totalShapes, resetGame } = useShapeGame();
+  const { score, totalShapes, currentLevel, maxLevel, resetGame } = useShapeGame();
   const { toggleMute, isMuted } = useAudio();
 
   const progress = (score / totalShapes) * 100;
@@ -29,20 +29,40 @@ const GameUI: React.FC = () => {
         alignItems: 'center',
         pointerEvents: 'auto'
       }}>
-        {/* Score Display */}
+        {/* Level and Score Display */}
         <div style={{
-          background: 'rgba(255, 255, 255, 0.9)',
-          borderRadius: '20px',
-          padding: '15px 25px',
-          fontSize: '24px',
-          fontWeight: 'bold',
-          color: 'var(--primary)',
-          boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
-          border: '3px solid var(--accent)',
-          minWidth: '120px',
-          textAlign: 'center'
+          display: 'flex',
+          gap: '10px',
+          alignItems: 'center'
         }}>
-          ⭐ {score}/{totalShapes}
+          <div style={{
+            background: 'rgba(255, 255, 255, 0.9)',
+            borderRadius: '20px',
+            padding: '15px 25px',
+            fontSize: '20px',
+            fontWeight: 'bold',
+            color: 'var(--secondary)',
+            boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
+            border: '3px solid var(--secondary)',
+            minWidth: '100px',
+            textAlign: 'center'
+          }}>
+            🎯 {currentLevel}/{maxLevel}
+          </div>
+          <div style={{
+            background: 'rgba(255, 255, 255, 0.9)',
+            borderRadius: '20px',
+            padding: '15px 25px',
+            fontSize: '24px',
+            fontWeight: 'bold',
+            color: 'var(--primary)',
+            boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
+            border: '3px solid var(--accent)',
+            minWidth: '100px',
+            textAlign: 'center'
+          }}>
+            ⭐ {score}/{totalShapes}
+          </div>
         </div>
 
         {/* Sound Toggle */}
@@ -67,44 +87,6 @@ const GameUI: React.FC = () => {
         </button>
       </div>
 
-      {/* Progress Bar */}
-      <div style={{
-        position: 'absolute',
-        top: '100px',
-        left: '20px',
-        right: '20px',
-        pointerEvents: 'auto'
-      }}>
-        <div style={{
-          background: 'rgba(255, 255, 255, 0.9)',
-          borderRadius: '25px',
-          padding: '10px',
-          border: '3px solid var(--secondary)'
-        }}>
-          <div style={{
-            background: 'var(--accent)',
-            height: '20px',
-            borderRadius: '15px',
-            width: `${progress}%`,
-            transition: 'width 0.5s ease',
-            position: 'relative',
-            overflow: 'hidden'
-          }}>
-            {progress > 0 && (
-              <div style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                background: 'linear-gradient(45deg, transparent 25%, rgba(255,255,255,0.3) 25%, rgba(255,255,255,0.3) 50%, transparent 50%, transparent 75%, rgba(255,255,255,0.3) 75%)',
-                backgroundSize: '20px 20px',
-                animation: 'progress-shine 1s linear infinite'
-              }} />
-            )}
-          </div>
-        </div>
-      </div>
 
       {/* Instructions */}
       <div style={{

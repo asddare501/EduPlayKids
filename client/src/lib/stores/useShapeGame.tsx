@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 import { generateShapes, generateDropZones, checkShapeMatch } from "../gameHelpers";
 
-export type GamePhase = "start" | "playing" | "success";
+export type GamePhase = "start" | "playing" | "success" | "levelComplete";
 
 export interface Shape {
   id: string;
@@ -27,10 +27,13 @@ interface ShapeGameState {
   dropZones: DropZone[];
   score: number;
   totalShapes: number;
+  currentLevel: number;
+  maxLevel: number;
   
   // Actions
   startGame: () => void;
   resetGame: () => void;
+  nextLevel: () => void;
   dragShape: (shapeId: string) => void;
   dropShape: (shapeId: string, position: [number, number, number], matched: boolean) => void;
   checkMatch: (shapeId: string, position: [number, number, number]) => boolean;
@@ -43,16 +46,19 @@ export const useShapeGame = create<ShapeGameState>()(
     dropZones: [],
     score: 0,
     totalShapes: 4,
+    currentLevel: 1,
+    maxLevel: 10,
     
     startGame: () => {
-      const newShapes = generateShapes();
-      const newDropZones = generateDropZones();
+      const newShapes = generateShapes(1);
+      const newDropZones = generateDropZones(1);
       
       set({
         gamePhase: "playing",
         shapes: newShapes,
         dropZones: newDropZones,
         score: 0,
+        currentLevel: 1,
         totalShapes: newShapes.length
       });
     },
@@ -62,7 +68,30 @@ export const useShapeGame = create<ShapeGameState>()(
         gamePhase: "start",
         shapes: [],
         dropZones: [],
-        score: 0
+        score: 0,
+        currentLevel: 1
+      });
+    },
+    
+    nextLevel: () => {
+      const state = get();
+      const nextLevel = state.currentLevel + 1;
+      
+      if (nextLevel > state.maxLevel) {
+        set({ gamePhase: "success" });
+        return;
+      }
+      
+      const newShapes = generateShapes(nextLevel);
+      const newDropZones = generateDropZones(nextLevel);
+      
+      set({
+        gamePhase: "playing",
+        shapes: newShapes,
+        dropZones: newDropZones,
+        score: 0,
+        currentLevel: nextLevel,
+        totalShapes: newShapes.length
       });
     },
     
@@ -102,11 +131,15 @@ export const useShapeGame = create<ShapeGameState>()(
         return zone;
       });
       
+      // Check if level is complete
+      const isLevelComplete = newScore === state.totalShapes;
+      const isGameComplete = isLevelComplete && state.currentLevel === state.maxLevel;
+      
       set({
         shapes: newShapes,
         dropZones: newDropZones,
         score: newScore,
-        gamePhase: newScore === state.totalShapes ? "success" : "playing"
+        gamePhase: isGameComplete ? "success" : (isLevelComplete ? "levelComplete" : "playing")
       });
     },
     
