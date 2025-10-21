@@ -24,8 +24,6 @@ const GameCanvas: React.FC = () => {
         castShadow={false}
       />
       
-      {/* Background color */}
-      <color attach="background" args={["transparent"]} />
 
       {/* Render shapes */}
       {shapes.map((shape) => (
