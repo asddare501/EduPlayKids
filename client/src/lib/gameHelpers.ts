@@ -1,0 +1,86 @@
+import { Shape, DropZone } from './stores/useShapeGame';
+
+// Color palette for the game
+const COLORS = {
+  primary: '#FF6B6B',   // warm coral
+  secondary: '#4ECDC4', // turquoise
+  accent: '#FFE66D',    // sunny yellow
+  success: '#95E1D3',   // mint green
+  fun: '#FFA8E2',       // pink
+};
+
+// Shape types and their colors
+const SHAPE_CONFIGS = [
+  { type: 'circle' as const, color: COLORS.primary },
+  { type: 'square' as const, color: COLORS.secondary },
+  { type: 'triangle' as const, color: COLORS.accent },
+  { type: 'star' as const, color: COLORS.fun },
+];
+
+export function generateShapes(): Shape[] {
+  return SHAPE_CONFIGS.map((config, index) => ({
+    id: `shape-${config.type}-${index}`,
+    type: config.type,
+    position: [
+      -4 + index * 2.5, // Spread shapes horizontally on the left
+      2 + (index % 2) * -1, // Alternate heights slightly
+      0
+    ] as [number, number, number],
+    color: config.color,
+    matched: false,
+    dragging: false,
+  }));
+}
+
+export function generateDropZones(): DropZone[] {
+  return SHAPE_CONFIGS.map((config, index) => ({
+    id: `zone-${config.type}-${index}`,
+    shapeType: config.type,
+    position: [
+      2 + (index % 2) * 2, // Place zones on the right in a 2x2 grid
+      1 - Math.floor(index / 2) * 2,
+      0
+    ] as [number, number, number],
+    color: config.color,
+    filled: false,
+  }));
+}
+
+export function checkShapeMatch(shapeId: string, zone: DropZone, shapes: Shape[]): boolean {
+  const shape = shapes.find(s => s.id === shapeId);
+  return shape ? shape.type === zone.shapeType : false;
+}
+
+export function calculateDistance(pos1: [number, number, number], pos2: [number, number, number]): number {
+  return Math.sqrt(
+    Math.pow(pos1[0] - pos2[0], 2) + 
+    Math.pow(pos1[1] - pos2[1], 2) + 
+    Math.pow(pos1[2] - pos2[2], 2)
+  );
+}
+
+// Helper function to get random position with bounds
+export function getRandomPosition(minX: number, maxX: number, minY: number, maxY: number): [number, number, number] {
+  return [
+    minX + Math.random() * (maxX - minX),
+    minY + Math.random() * (maxY - minY),
+    0
+  ];
+}
+
+// Animation easing functions
+export function easeOutBounce(t: number): number {
+  if (t < 1 / 2.75) {
+    return 7.5625 * t * t;
+  } else if (t < 2 / 2.75) {
+    return 7.5625 * (t -= 1.5 / 2.75) * t + 0.75;
+  } else if (t < 2.5 / 2.75) {
+    return 7.5625 * (t -= 2.25 / 2.75) * t + 0.9375;
+  } else {
+    return 7.5625 * (t -= 2.625 / 2.75) * t + 0.984375;
+  }
+}
+
+export function easeInOutQuad(t: number): number {
+  return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+}
